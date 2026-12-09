@@ -1,98 +1,71 @@
 // Copyright 2022 Soundmonster (@soundmonster)
+// Copyright 2024-2026 rmarku
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include QMK_KEYBOARD_H
 
-extern keymap_config_t keymap_config;
-
-#ifdef RGBLIGHT_ENABLE
-// Following line allows macro to read current RGB settings
-extern rgblight_config_t rgblight_config;
-#endif
-
-// Each layer gets a name for readability, which is then used in the keymap matrix below.
-// The underscores don't mean anything - you can have a layer called STUFF or any other name.
-// Layer names don't all need to be of the same length, obviously, and you can also skip them
-// entirely and just use numbers.
+// Layer order matters: built-in tri-layer defaults are lower=1, upper=2, adjust=3.
 enum layers { _QWERTY, _LOWER, _RAISE, _ADJUST };
 
 enum custom_keycodes {
-    QWERTY = SAFE_RANGE,
-    LOWER,
-    RAISE,
-    ADJUST,
-    RGBRST,
-    KC_RACL // right alt / colon
+    RGBRST = SAFE_RANGE, // reset RGB Matrix to defaults
+    KC_RACL,             // hold: Right Alt (AltGr), tap: colon
 };
+
+#define LOWER TL_LOWR
+#define RAISE TL_UPPR
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_QWERTY] = LAYOUT_split_3x6_3(
-    //,--------+------------+------------+------------+------------+------.  ,------+------------+------------+------------+---------------+--------.
-        KC_TAB,       KC_Q,       KC_W,        KC_E,        KC_R,     KC_T,      KC_Y,     KC_U,        KC_I,        KC_O, KC_P, KC_BSPC,
-    //|------+------+------+------+------+------|                |------+------+-------+------+-------+--------|
-    KC_LCTL, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
-    //|------+------+------+------+------+------|                |------+------+-------+------+-------+--------|
-    SC_LSPO, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, SC_RSPC,
-    //|------+------+------+------+------+------+------|  |------+------+------+-------+------+-------+--------|
-    LGUI_T(KC_ESC), LOWER, KC_SPC, RCTL_T(KC_ENT), RAISE, KC_RACL
-    //`--------------------'  `--------------------'
+  //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+       KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, KC_BSPC,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      KC_LCTL,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN, KC_QUOT,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      SC_LSPO,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH, SC_RSPC,
+  //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                   LGUI_T(KC_ESC),   LOWER,  KC_SPC,     RCTL_T(KC_ENT),   RAISE, KC_RACL
+                                      //`--------------------------'  `--------------------------'
     ),
 
     [_LOWER] = LAYOUT_split_3x6_3(
-    //,---------------------------------------------.                ,-----------------------------------------.
-    KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_DEL,
-    //|------+------+-------+-------+-------+-------|                |------+------+------+------+------+------|
-    KC_LCTL, _______, KC_MS_L, KC_MS_D, KC_MS_U, KC_MS_R, KC_LEFT, KC_DOWN, KC_UP, KC_RIGHT, _______, _______,
-    //|------+------+-------+-------+-------+-------|                |------+------+------+------+------+------|
-    KC_LSFT, _______, KC_BTN2, KC_WH_D, KC_WH_U, KC_BTN1, KC_HOME, KC_PGDN, KC_PGUP, KC_END, _______, _______,
-    //|------+------+-------+-------+-------+-------+------|  |------+------+------+------+------+------+------|
-    KC_LGUI, LOWER, KC_SPC, KC_ENT, RAISE, KC_RALT
-    //`--------------------'  `--------------------'
+  //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+       KC_ESC,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                         KC_6,    KC_7,    KC_8,    KC_9,    KC_0,  KC_DEL,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      KC_LCTL, _______, MS_LEFT, MS_DOWN,   MS_UP, MS_RGHT,                      KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, _______, _______,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      KC_LSFT, _______, MS_BTN2, MS_WHLD, MS_WHLU, MS_BTN1,                      KC_HOME, KC_PGDN, KC_PGUP,  KC_END, _______, _______,
+  //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                          KC_LGUI,   LOWER,  KC_SPC,     KC_ENT,   RAISE, KC_RALT
+                                      //`--------------------------'  `--------------------------'
     ),
 
     [_RAISE] = LAYOUT_split_3x6_3(
-    //,-----------------------------------------.                ,-----------------------------------------.
-    KC_ESC, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_BSPC,
-    //|------+------+------+------+------+------|                |------+------+------+------+------+------|
-    KC_LCTL, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_MINS, KC_EQL, KC_LCBR, KC_RCBR, KC_PIPE, KC_GRV,
-    //|------+------+------+------+------+------|                |------+------+------+------+------+------|
-    KC_LSFT, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_UNDS, KC_PLUS, KC_LBRC, KC_RBRC, KC_BSLS, KC_TILD,
-    //|------+------+------+------+------+------+------|  |------+------+------+------+------+------+------|
-    KC_LGUI, LOWER, KC_SPC, KC_ENT, RAISE, KC_RALT
-    //`--------------------'  `--------------------'
+  //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+       KC_ESC, KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                      KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_BSPC,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      KC_LCTL,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                      KC_MINS,  KC_EQL, KC_LCBR, KC_RCBR, KC_PIPE,  KC_GRV,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      KC_LSFT,   KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10,                      KC_UNDS, KC_PLUS, KC_LBRC, KC_RBRC, KC_BSLS, KC_TILD,
+  //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                          KC_LGUI,   LOWER,  KC_SPC,     KC_ENT,   RAISE, KC_RALT
+                                      //`--------------------------'  `--------------------------'
     ),
 
     [_ADJUST] = LAYOUT_split_3x6_3(
-    //,-----------------------------------------.                ,-----------------------------------------.
-    QK_BOOT, RGBRST, _______, _______, _______, _______, _______, KC_MUTE, _______, _______, _______, _______,
-    //|------+------+------+------+------+------|                |------+------+------+------+------+------|
-    RGB_TOG, RGB_HUI, RGB_SAI, RGB_VAI, RGB_SPI, _______, KC_PAUSE, KC_VOLU, _______, _______, _______, _______,
-    //|------+------+------+------+------+------|                |------+------+------+------+------+------|
-    RGB_MOD, RGB_HUD, RGB_SAD, RGB_VAD, RGB_SPD, _______, KC_SCRL, KC_VOLD, _______, _______, _______, RGB_RMOD,
-    //|------+------+------+------+------+------+------|  |------+------+------+------+------+------+------|
-    KC_LGUI, LOWER, KC_SPC, KC_ENT, RAISE, KC_RALT
-    //`--------------------'  `--------------------'
+  //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+      QK_BOOT,  RGBRST, _______, _______, _______, _______,                      _______, KC_MUTE, _______, _______, _______, _______,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      RM_TOGG, RM_HUEU, RM_SATU, RM_VALU, RM_SPDU, _______,                      KC_PAUS, KC_VOLU, _______, _______, _______, _______,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+      RM_NEXT, RM_HUED, RM_SATD, RM_VALD, RM_SPDD, _______,                      KC_SCRL, KC_VOLD, _______, _______, _______, RM_PREV,
+  //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                          KC_LGUI,   LOWER,  KC_SPC,     KC_ENT,   RAISE, KC_RALT
+                                      //`--------------------------'  `--------------------------'
     )
 };
 // clang-format on
-
-int RGB_current_mode;
-
-// Setting ADJUST layer RGB back to default
-void update_tri_layer_RGB(uint8_t layer1, uint8_t layer2, uint8_t layer3) {
-    if (IS_LAYER_ON(layer1) && IS_LAYER_ON(layer2)) {
-        layer_on(layer3);
-    } else {
-        layer_off(layer3);
-    }
-}
-
-void matrix_init_user(void) {
-#ifdef RGBLIGHT_ENABLE
-    RGB_current_mode = rgblight_config.mode;
-#endif
-}
 
 #ifdef OLED_ENABLE
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
@@ -269,73 +242,30 @@ bool oled_task_user(void) {
 }
 
 #endif
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    static uint16_t my_colon_timer;
+    static uint16_t colon_timer;
 
     switch (keycode) {
-        case LOWER:
-            if (record->event.pressed) {
-                layer_on(_LOWER);
-                update_tri_layer_RGB(_LOWER, _RAISE, _ADJUST);
-            } else {
-                layer_off(_LOWER);
-                update_tri_layer_RGB(_LOWER, _RAISE, _ADJUST);
-            }
-            return false;
-        case RAISE:
-            if (record->event.pressed) {
-                layer_on(_RAISE);
-                update_tri_layer_RGB(_LOWER, _RAISE, _ADJUST);
-            } else {
-                layer_off(_RAISE);
-                update_tri_layer_RGB(_LOWER, _RAISE, _ADJUST);
-            }
-            return false;
-        case ADJUST:
-            if (record->event.pressed) {
-                layer_on(_ADJUST);
-            } else {
-                layer_off(_ADJUST);
-            }
-            return false;
         case KC_RACL:
             if (record->event.pressed) {
-                my_colon_timer = timer_read();
+                colon_timer = timer_read();
                 register_code(KC_RALT);
             } else {
                 unregister_code(KC_RALT);
-                if (timer_elapsed(my_colon_timer) < TAPPING_TERM) {
-                    SEND_STRING(":"); // Change the character(s) to be sent on tap here
+                if (timer_elapsed(colon_timer) < TAPPING_TERM) {
+                    tap_code16(KC_COLN);
                 }
             }
             return false;
         case RGBRST:
-#ifdef RGBLIGHT_ENABLE
-            if (record->event.pressed) {
-                eeconfig_update_rgblight_default();
-                rgblight_enable();
-                RGB_current_mode = rgblight_config.mode;
-            }
-#endif
 #ifdef RGB_MATRIX_ENABLE
             if (record->event.pressed) {
                 eeconfig_update_rgb_matrix_default();
                 rgb_matrix_enable();
             }
 #endif
-            break;
+            return false;
     }
     return true;
 }
-
-#ifdef RGB_MATRIX_ENABLE
-
-void suspend_power_down_keymap(void) {
-    rgb_matrix_set_suspend_state(true);
-}
-
-void suspend_wakeup_init_keymap(void) {
-    rgb_matrix_set_suspend_state(false);
-}
-
-#endif
