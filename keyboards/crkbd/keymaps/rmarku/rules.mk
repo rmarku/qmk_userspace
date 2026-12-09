@@ -5,3 +5,4 @@ NKRO_ENABLE       = yes
 OLED_ENABLE       = yes
 TRI_LAYER_ENABLE  = yes
 LTO_ENABLE        = yes
+MAGIC_ENABLE      = no

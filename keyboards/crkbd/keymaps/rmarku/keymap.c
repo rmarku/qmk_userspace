@@ -25,7 +25,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       SC_LSPO,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH, SC_RSPC,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                   LGUI_T(KC_ESC),   LOWER,  KC_SPC,     RCTL_T(KC_ENT),   RAISE, KC_RACL
+                                          KC_LGUI,   LOWER,  KC_SPC,     RCTL_T(KC_ENT),   RAISE, KC_RACL
                                       //`--------------------------'  `--------------------------'
     ),
 
@@ -125,7 +125,7 @@ void render_mod_status_gui_alt(uint8_t modifiers) {
         oled_write_P(gui_off_2, false);
     }
 
-    if (modifiers & MOD_MASK_GUI & MOD_MASK_ALT) {
+    if ((modifiers & MOD_MASK_GUI) && (modifiers & MOD_MASK_ALT)) {
         oled_write_P(on_on_2, false);
     } else if (modifiers & MOD_MASK_GUI) {
         oled_write_P(on_off_2, false);
@@ -191,7 +191,7 @@ void render_mod_status_ctrl_shift(uint8_t modifiers) {
         oled_write_P(ctrl_off_2, false);
     }
 
-    if (modifiers & MOD_MASK_CTRL & MOD_MASK_SHIFT) {
+    if ((modifiers & MOD_MASK_CTRL) && (modifiers & MOD_MASK_SHIFT)) {
         oled_write_P(on_on_2, false);
     } else if (modifiers & MOD_MASK_CTRL) {
         oled_write_P(on_off_2, false);
@@ -245,15 +245,23 @@ bool oled_task_user(void) {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     static uint16_t colon_timer;
+    static bool     racl_interrupted;
+
+    // Any other key pressed while KC_RACL is held means it was used as AltGr,
+    // so its release must not also type a colon (was: AltGr+n -> "ñ:").
+    if (record->event.pressed && keycode != KC_RACL) {
+        racl_interrupted = true;
+    }
 
     switch (keycode) {
         case KC_RACL:
             if (record->event.pressed) {
-                colon_timer = timer_read();
+                colon_timer      = timer_read();
+                racl_interrupted = false;
                 register_code(KC_RALT);
             } else {
                 unregister_code(KC_RALT);
-                if (timer_elapsed(colon_timer) < TAPPING_TERM) {
+                if (!racl_interrupted && timer_elapsed(colon_timer) < TAPPING_TERM) {
                     tap_code16(KC_COLN);
                 }
             }
